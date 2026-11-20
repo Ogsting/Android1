@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "backend": "native",
+  "rasterEngine": "pdfium",
+  "source": "saved",
+  "inputPath": "D:\\HOMEWORK\\HomeWork\\安卓\\docs\\report2.pdf",
+  "sourceSha256": "2794512bad9e1c4996bcb5b8559e69f15887c292266467772f8d027f0e76f0bb",
+  "dpi": 100,
+  "pageCount": 47,
+  "images": [
+    {
+      "index": 1,
+      "page": 10,
+      "path": "D:\\HOMEWORK\\HomeWork\\安卓\\docs\\pvw_i6\\page-0001.png",
+      "width": 827,
+      "height": 1170,
+      "rectangle": {
+        "x": 0,
+        "y": 0,
+        "width": 793.7333333333333,
+        "height": 1122.5333333333333
+      },
+      "byteLength": 195469
+    },
+    {
+      "index": 2,
+      "page": 11,
+      "path": "D:\\HOMEWORK\\HomeWork\\安卓\\docs\\pvw_i6\\page-0002.png",
+      "width": 827,
+      "height": 1170,
+      "rectangle": {
+        "x": 0,
+        "y": 0,
+        "width": 793.7333333333333,
+        "height": 1122.5333333333333
+      },
+      "byteLength": 113421
+    },
+    {
+      "index": 3,
+      "page": 12,
+      "path": "D:\\HOMEWORK\\HomeWork\\安卓\\docs\\pvw_i6\\page-0003.png",
+      "width": 827,
+      "height": 1170,
+      "rectangle": {
+        "x": 0,
+        "y": 0,
+        "width": 793.7333333333333,
+        "height": 1122.5333333333333
+      },
+      "byteLength": 66926
+    }
+  ],
+  "missingFonts": []
+}

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">员工管理</string>
+    <string name="search_hint">按姓名 / 职位搜索</string>
+    <string name="add_emp">新增员工</string>
+    <string name="empty_title">暂无员工数据</string>
+    <string name="empty_hint">点击右下角 + 按钮新增员工</string>
+    <string name="loading">正在加载…</string>
+    <string name="refresh">刷新</string>
+    <string name="delete">删除</string>
+    <string name="cancel">取消</string>
+    <string name="save">保存</string>
+
+    <!-- 新增 / 编辑对话框字段提示 -->
+    <string name="hint_empno">员工编号 EMPNO（必填，如 7369）</string>
+    <string name="hint_ename">员工姓名 ENAME（必填）</string>
+    <string name="hint_job">职位 JOB（如 CLERK）</string>
+    <string name="hint_hiredate">入职日期 HIREDATE（点击选择）</string>
+    <string name="hint_sal">工资 SAL（数字，可留空）</string>
+    <string name="hint_comm">奖金 COMM（数字，可留空）</string>
+    <string name="hint_deptno">部门编号 DEPTNO（如 10 / 20 / 30）</string>
+</resources>

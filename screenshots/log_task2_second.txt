@@ -1,0 +1,4 @@
+﻿--------- beginning of main
+11-20 01:19:06.405  2950  2950 D SecondActivity: onCreate
+11-20 01:19:06.409  2950  2950 D SecondActivity: onStart
+11-20 01:19:06.411  2950  2950 D SecondActivity: onResume

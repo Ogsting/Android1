@@ -1,0 +1,11 @@
+﻿--------- beginning of main
+11-20 01:17:24.347  2950  2950 V HelloAndroid: onCreate: verbose 日志，最细粒度，仅本地调试使用
+11-20 01:17:24.347  2950  2950 D HelloAndroid: onCreate: debug 日志，开发期调试信息
+11-20 01:17:24.347  2950  2950 I HelloAndroid: onCreate: info 日志，关键流程节点
+11-20 01:17:24.347  2950  2950 W HelloAndroid: onCreate: warn 日志，潜在风险提示
+11-20 01:17:24.347  2950  2950 E HelloAndroid: onCreate: error 日志，错误但未导致崩溃
+11-20 01:17:25.919  2950  2950 V HelloAndroid: onCreate: verbose 日志，最细粒度，仅本地调试使用
+11-20 01:17:25.919  2950  2950 D HelloAndroid: onCreate: debug 日志，开发期调试信息
+11-20 01:17:25.919  2950  2950 I HelloAndroid: onCreate: info 日志，关键流程节点
+11-20 01:17:25.919  2950  2950 W HelloAndroid: onCreate: warn 日志，潜在风险提示
+11-20 01:17:25.919  2950  2950 E HelloAndroid: onCreate: error 日志，错误但未导致崩溃

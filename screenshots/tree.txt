@@ -1,0 +1,23 @@
+﻿HelloAndroid/
+├── app/
+│   ├── src/
+│   │   └── main/
+│   │       ├── java/
+│   │       │   └── com/
+│   │       ├── res/
+│   │       │   ├── layout/
+│   │       │   └── values/
+│   │       └── AndroidManifest.xml
+│   └── build.gradle
+├── gradle/
+│   └── wrapper/
+│       ├── gradle-wrapper.jar
+│       └── gradle-wrapper.properties
+├── build.gradle
+├── gradle.properties
+├── gradlew
+├── gradlew.bat
+├── local.properties
+└── settings.gradle
+
+（java/ 下 31 个 Java 类、res/layout/ 下 17 个布局文件，此处省略展开）

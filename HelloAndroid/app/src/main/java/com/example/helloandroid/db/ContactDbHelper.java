@@ -22,11 +22,15 @@ public class ContactDbHelper extends SQLiteOpenHelper {
 
     @Override
     public void onCreate(SQLiteDatabase db) {
+        // 注意：全新安装时 onCreate 直接按当前版本（VERSION=2）建表，必须包含 gender 列。
+        // 早期版本这里漏了 gender，导致新装应用插入数据报 "no such column: gender"，
+        // 而 onUpgrade 只在旧库升级时执行，补不到这个坑。
         db.execSQL("CREATE TABLE contact(" +
                 "id INTEGER PRIMARY KEY AUTOINCREMENT," +
                 "name TEXT NOT NULL," +
                 "phone TEXT," +
-                "email TEXT)");
+                "email TEXT," +
+                "gender TEXT)");
     }
 
     @Override

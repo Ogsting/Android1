@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="primary">#1565C0</color>
+    <color name="primary_dark">#0D47A1</color>
+    <color name="accent">#FF6D00</color>
+    <color name="bg">#F4F6F9</color>
+    <color name="white">#FFFFFF</color>
+    <color name="text_primary">#1F2933</color>
+    <color name="text_secondary">#5B6B7B</color>
+    <color name="text_hint">#90A4AE</color>
+    <color name="badge_bg">#E3F2FD</color>
+    <color name="divider">#E4E9F0</color>
+</resources>

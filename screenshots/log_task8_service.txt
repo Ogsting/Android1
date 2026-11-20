@@ -1,0 +1,9 @@
+﻿--------- beginning of main
+11-20 01:33:38.079  7945  7945 D MyService: onCreate：服务创建
+11-20 01:33:38.079  7945  7945 D MyService: onStartCommand：startId = 1
+11-20 01:33:39.877  7945  7945 D MyService: onStartCommand：startId = 2
+11-20 01:33:41.658  7945  7945 D MyService: onDestroy：服务销毁
+11-20 01:33:43.442  7945  7945 D MyService: onCreate：服务创建
+11-20 01:33:43.443  7945  7945 D MyService: onBind：有客户端绑定
+11-20 01:33:46.627  7945  7945 D MyService: onUnbind：客户端解绑
+11-20 01:33:46.627  7945  7945 D MyService: onDestroy：服务销毁

@@ -1,0 +1,2 @@
+﻿--------- beginning of main
+11-20 01:23:13.659  5300  5300 I OrderedReceiverA: 收到有序广播，优先级 100，内容：有序广播内容

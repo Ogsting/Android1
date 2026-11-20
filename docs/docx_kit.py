@@ -8,6 +8,8 @@
 2. w:cantSplit 要排在 w:trHeight 之前、w:tblHeader 要排在 trHeight 之后，
    否则跨页时行会被切断、表头不会重复。
 """
+import os
+
 from docx import Document
 from docx.enum.table import WD_TABLE_ALIGNMENT
 from docx.enum.text import WD_ALIGN_PARAGRAPH
@@ -177,19 +179,24 @@ def title(doc, text, subtitle=None):
     return p
 
 
-def h1(doc, text):
+def _heading(doc, text, level):
     reset_numbering()
-    return doc.add_heading(text, level=1)
+    p = doc.add_heading(text, level=level)
+    # 标题不与后续内容分离，避免标题孤零零留在页尾
+    p.paragraph_format.keep_with_next = True
+    return p
+
+
+def h1(doc, text):
+    return _heading(doc, text, 1)
 
 
 def h2(doc, text):
-    reset_numbering()
-    return doc.add_heading(text, level=2)
+    return _heading(doc, text, 2)
 
 
 def h3(doc, text):
-    reset_numbering()
-    return doc.add_heading(text, level=3)
+    return _heading(doc, text, 3)
 
 
 def para(doc, text, size=12, bold=False, indent=True, align=None, space_after=3,
@@ -260,7 +267,26 @@ def code_block(doc, code, size=9.5, caption=None):
 
 
 def placeholder(doc, index, name, what, height_cm=5.2):
-    """截图占位框：带底纹的单格表格，提示要截什么内容。"""
+    """运行结果图。
+
+    若图已生成（screenshots/fig 下存在对应文件），直接插入图片并排图注；
+    否则退化为灰底占位框，提示需要补拍什么内容。
+    """
+    fig_path = _figure_path(index)
+    if fig_path:
+        doc.add_picture(fig_path, width=Cm(_figure_width(fig_path)))
+        pic_par = doc.paragraphs[-1]
+        pic_par.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        pic_par.paragraph_format.space_before = Pt(6)
+        pic_par.paragraph_format.space_after = Pt(4)
+        # 与图注同页，避免图片在页尾、图注被挤到下一页
+        pic_par.paragraph_format.keep_with_next = True
+        cap = doc.add_paragraph()
+        cap.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        cap.paragraph_format.space_after = Pt(10)
+        style_run(cap.add_run("图 %d　%s" % (index, name)), size=10, bold=True, font=SONG)
+        return None
+
     table_obj = doc.add_table(rows=1, cols=1)
     table_obj.alignment = WD_TABLE_ALIGNMENT.CENTER
     table_obj.style = "Table Grid"
@@ -293,6 +319,53 @@ def placeholder(doc, index, name, what, height_cm=5.2):
     cap.paragraph_format.space_after = Pt(10)
     style_run(cap.add_run("图 %d　%s" % (index, name)), size=10, bold=True, font=SONG)
     return table_obj
+
+
+# 图号 -> 已渲染图片文件名（实机截图 / 真实日志渲染图）
+_FIG_FILES = {
+    1: "fig_logcat_task1.png",
+    2: "fig_tree.png",
+    3: "fig03.png",
+    4: "fig04.png",
+    5: "fig_logcat_lifecycle.png",
+    6: "fig06.png",
+    7: "fig07.png",
+    8: "fig08.png",
+    9: "fig09.png",
+    10: "fig_logcat_ordered.png",
+    11: "fig11.png",
+    12: "fig12.png",
+    13: "fig13.png",
+    14: "fig14.png",
+    15: "fig15.png",
+    16: "fig16.png",
+    17: "fig17.png",
+    18: "fig_logcat_service.png",
+    19: "fig19.png",
+    20: "fig20.png",
+    21: "fig21.png",
+    22: "fig_mysql.png",
+}
+
+
+def _figure_path(index):
+    name = _FIG_FILES.get(index)
+    if not name:
+        return None
+    p = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                     "..", "screenshots", "fig", name))
+    return p if os.path.exists(p) else None
+
+
+def _figure_width(path):
+    """按内容类型选宽度：手机截图窄，日志/命令行铺满版心，目录树居中。"""
+    import re
+    base = os.path.basename(path).lower()
+    if "tree" in base:
+        return 13.0
+    if re.match(r"^fig\d", base):
+        return 5.6          # 手机竖屏截图 fig01~figNN
+    return 14.6             # Logcat / MySQL 横向输出
 
 
 def table(doc, headers, rows, widths=None, font_size=10, header_fill="E8EDF3",
