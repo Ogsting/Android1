@@ -613,6 +613,12 @@ numbered(doc, "使用系统 LocationManager 获取一次定位，理解 ACCESS_F
               "ACCESS_COARSE_LOCATION 的运行时时申请。")
 numbered(doc, "使用 MediaPlayer 播放网络音频，掌握异步准备与资源释放；用 Intent 调用系统相机拍照。")
 
+para(doc, "如实说明：定位这一步在模拟器上没能取到坐标。adb emu geo fix 注入成功，"
+          "但本镜像没有 cmd location 的测试提供者子命令，系统 GPS 引擎不会被启动，"
+          "App 用的 getLastKnownLocation 始终返回空，界面按代码里的兜底提示显示了"
+          "「暂无定位缓存」。若要验证定位链路，可改用在 Activity 里调用 requestLocationUpdates "
+          "或用 Extended controls 的 Location 面板持续注入；图 19 展示的是同一页面上的多媒体实测结果。")
+
 h3(doc, "（2）重点代码与注释")
 code_block(doc,
            'public class MyService extends Service {\n'
