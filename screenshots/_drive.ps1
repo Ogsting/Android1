@@ -67,3 +67,26 @@ function SaveLog([string]$tag, [string]$file) {
   $t | Out-File -FilePath "$DIR\$file" -Encoding utf8
   "[log] $file lines=$($t.Count)"
 }
+
+function FindButton([string]$text) {
+  # 只找可点击控件，避免匹配到说明文字里的同名短语
+  $p = UiXml
+  if (-not (Test-Path $p)) { return $null }
+  try { [xml]$x = Get-Content $p -Encoding UTF8 } catch { return $null }
+  $n = $x.SelectNodes("//node") | Where-Object {
+        $_.text -and ($_.text -like "*$text*") -and ($_.clickable -eq "true")
+      } | Select-Object -First 1
+  if (-not $n) { return $null }
+  $b = $n.bounds -replace '\[|\]', ' '
+  $pr = $b.Trim() -split '\s+'
+  $p1 = $pr[0] -split ','; $p2 = $pr[1] -split ','
+  return @([int](([int]$p1[0] + [int]$p2[0]) / 2), [int](([int]$p1[1] + [int]$p2[1]) / 2))
+}
+
+function TapButton([string]$text) {
+  $c = FindButton $text
+  if ($null -eq $c) { "[btn] NOTFOUND: $text"; return $false }
+  Tap $c[0] $c[1]
+  "[btn] $text -> ($($c[0]),$($c[1]))"
+  return $true
+}

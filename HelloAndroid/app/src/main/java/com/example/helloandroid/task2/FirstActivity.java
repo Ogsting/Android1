@@ -64,6 +64,10 @@ public class FirstActivity extends AppCompatActivity {
             Intent implicit = new Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://www.android.com"));
             startActivity(implicit);
         });
+
+        // 四种启动模式对比测试入口
+        findViewById(R.id.btn_launch_mode).setOnClickListener(
+                v -> startActivity(new Intent(FirstActivity.this, LaunchModeActivity.class)));
     }
 
     @Override

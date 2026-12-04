@@ -221,6 +221,10 @@ placeholder(doc, 4, "任务 2　结果回传后的 FirstActivity",
             "界面显示「收到回传：欢迎 张三」", 4.2)
 placeholder(doc, 5, "任务 2　生命周期日志序列",
             "Logcat 中完整的一次 onPause → onStop → onRestart 序列，或四种启动模式对比", 4.6)
+placeholder(doc, 6, "任务 2　启动模式验证页（standard）",
+            "界面显示启动模式、行为要点、当前实例 hashCode 与 taskId", 4.6)
+placeholder(doc, 7, "任务 2　四种启动模式对比日志",
+            "Logcat 中 standard 出现三个不同 hashCode，singleTop/singleTask/singleInstance 只回调 onNewIntent", 4.6)
 
 page_break(doc)
 
@@ -296,11 +300,13 @@ para(doc, "聊天室通过判断消息的 fromMe 标志，动态设置这一行�
           "实现左右气泡区分：我方靠右、深蓝底白字；对方靠左、浅灰底深色字。")
 
 h3(doc, "（3）运行结果")
-placeholder(doc, 6, "任务 3　登录页（四种布局与常用控件）",
+placeholder(doc, 8, "任务 3　登录页（四种布局与常用控件）",
             "完整登录页，能看出标题区、表单区、单选/复选/开关与权重区域", 4.8)
-placeholder(doc, 7, "任务 3　RecyclerView 联系人列表",
+placeholder(doc, 9, "任务 3　记住密码自动回填",
+            "重启应用后再进登录页，账号密码已自动回填且勾选框为选中状态", 4.6)
+placeholder(doc, 10, "任务 3　RecyclerView 联系人列表",
             "至少 6 条联系人，含姓名与电话", 4.4)
-placeholder(doc, 8, "任务 3　简易聊天室界面",
+placeholder(doc, 11, "任务 3　简易聊天室界面",
             "左右两种气泡，至少各一条消息", 4.6)
 
 page_break(doc)
@@ -348,9 +354,9 @@ code_block(doc,
            caption="代码 2-6　广播的动态注册、发送与注销（BroadcastActivity.java）")
 
 h3(doc, "（3）运行结果")
-placeholder(doc, 9, "任务 4　网络变化广播",
+placeholder(doc, 12, "任务 4　网络变化广播",
             "开关飞行模式后界面显示「网络状态变化：已断开」或已连接", 4.2)
-placeholder(doc, 10, "任务 4　有序广播投递顺序",
+placeholder(doc, 13, "任务 4　有序广播投递顺序",
             "Logcat 中 OrderedReceiverA（priority 100）先于 OrderedReceiverB（priority 50）", 4.6)
 
 # ---------------------------------------------------------------- 任务 5
@@ -377,12 +383,13 @@ code_block(doc,
            '\n'
            '@Override\n'
            'public void onCreate(SQLiteDatabase db) {\n'
-           '    // onCreate 只在数据库文件第一次创建时执行一次\n'
+           '    // 全新安装时 onCreate 直接按当前版本（VERSION=2）建表，必须包含 gender 列\n'
            '    db.execSQL("CREATE TABLE contact(" +\n'
            '            "id INTEGER PRIMARY KEY AUTOINCREMENT," +\n'
            '            "name TEXT NOT NULL," +\n'
            '            "phone TEXT," +\n'
-           '            "email TEXT)");\n'
+           '            "email TEXT," +\n'
+           '            "gender TEXT)");\n'
            '}\n'
            '\n'
            '@Override\n'
@@ -414,6 +421,9 @@ code_block(doc,
            '            Contact c = new Contact();\n'
            '            c.setId(cursor.getLong(cursor.getColumnIndexOrThrow("id")));\n'
            '            c.setName(cursor.getString(cursor.getColumnIndexOrThrow("name")));\n'
+           '            c.setPhone(cursor.getString(cursor.getColumnIndexOrThrow("phone")));\n'
+           '            c.setEmail(cursor.getString(cursor.getColumnIndexOrThrow("email")));\n'
+           '            c.setGender(cursor.getString(cursor.getColumnIndexOrThrow("gender")));\n'
            '            list.add(c);\n'
            '        }\n'
            '    }\n'
@@ -429,6 +439,8 @@ code_block(doc,
            '            ContentValues cv = new ContentValues();\n'
            '            cv.put("name", c.getName());\n'
            '            cv.put("phone", c.getPhone());\n'
+           '            cv.put("email", c.getEmail());\n'
+           '            cv.put("gender", c.getGender());\n'
            '            db.insert("contact", null, cv);\n'
            '        }\n'
            '        db.setTransactionSuccessful();   // 不调用则 endTransaction 时全部回滚\n'
@@ -439,11 +451,11 @@ code_block(doc,
            caption="代码 2-8　参数化查询与事务（ContactDao.java）")
 
 h3(doc, "（3）运行结果")
-placeholder(doc, 11, "任务 5　文件存储与 SharedPreferences",
+placeholder(doc, 14, "任务 5　文件存储与 SharedPreferences",
             "写入后读回的文件内容，以及 SharedPreferences 的 username / remember 值", 4.4)
-placeholder(doc, 12, "任务 5　SQLite 通讯录列表",
+placeholder(doc, 15, "任务 5　SQLite 通讯录列表",
             "至少 3 条联系人，能看到姓名、电话、邮箱", 4.4)
-placeholder(doc, 13, "任务 5　事务批量插入结果",
+placeholder(doc, 16, "任务 5　事务批量插入结果",
             "点击「事务批量插入 3 条」后列表条数增加", 4.2)
 
 page_break(doc)
@@ -526,10 +538,12 @@ code_block(doc,
            caption="代码 2-10　自定义 ContentProvider 的 URI 匹配与查询（ContactProvider.java）")
 
 h3(doc, "（3）运行结果")
-placeholder(doc, 14, "任务 6　运行时权限申请弹窗",
+placeholder(doc, 17, "任务 6　运行时权限申请弹窗",
             "READ_CONTACTS 权限授权对话框", 4.2)
-placeholder(doc, 15, "任务 6　自定义 ContentProvider 查询结果",
+placeholder(doc, 18, "任务 6　自定义 ContentProvider 查询结果",
             "通过 ContentResolver 读到任务 5 添加的联系人", 4.4)
+placeholder(doc, 19, "任务 6　跨 App 读取 ContentProvider",
+            "ProviderClient 申请自定义读权限后，读到 HelloAndroid 的 3 条联系人", 4.6)
 
 # ---------------------------------------------------------------- 任务 7
 h2(doc, "2.7　任务 7　网络技术应用（4 学时）")
@@ -596,10 +610,12 @@ code_block(doc,
            caption="代码 2-12　Gson 与 org.json 两种解析方式对比（NetworkActivity.java）")
 
 h3(doc, "（3）运行结果")
-placeholder(doc, 16, "任务 7　org.json 与 Gson 解析结果",
+placeholder(doc, 20, "任务 7　org.json 与 Gson 解析结果",
             "两种方式都列出 4 个用户，底部显示「共 4 条」", 4.6)
-placeholder(doc, 17, "任务 7　POST 新增用户与异常兜底",
+placeholder(doc, 21, "任务 7　POST 新增用户与异常兜底",
             "POST 成功的返回内容，或后端未启动时的错误提示", 4.6)
+placeholder(doc, 22, "任务 7　XmlPullParser 解析 RSS",
+            "解析 res/raw 下的 RSS，逐条取出 4 个 item 的 title", 4.6)
 
 page_break(doc)
 
@@ -677,9 +693,11 @@ code_block(doc,
            caption="代码 2-14　绑定式服务的连接回调（ServiceActivity.java）")
 
 h3(doc, "（3）运行结果")
-placeholder(doc, 18, "任务 8　Service 生命周期日志",
+placeholder(doc, 23, "任务 8　Service 生命周期日志",
             "Logcat 中 onCreate → onStartCommand → onDestroy 序列（tag:MyService）", 4.6)
-placeholder(doc, 19, "任务 8　定位与多媒体",
+placeholder(doc, 24, "任务 8　后台下载完成通知",
+            "通知栏显示「后台下载完成：users.json（351 字节）」", 4.6)
+placeholder(doc, 25, "任务 8　定位与多媒体",
             "定位得到的经纬度与精度，或 MediaPlayer 播放状态", 4.4)
 
 # ---------------------------------------------------------------- 任务 9
@@ -765,11 +783,13 @@ para(doc, "用 curl 依次验证了七个接口：GET /api/users 返回 4 条用
           "DELETE /api/emp/8 删除后 total 回到 7；POST /api/users 返回回填 id 的对象。"
           "中文在 MySQL、后端、客户端三处均未出现乱码。")
 
-placeholder(doc, 20, "任务 9　员工列表（分页）",
+placeholder(doc, 26, "任务 9　员工列表（分页）",
             "第一页 5 条员工 + 「第 1 页加载完成，共 7 条」统计文字", 4.6)
-placeholder(doc, 21, "任务 9　新增与修改员工",
+placeholder(doc, 27, "任务 9　新增与修改员工",
             "新增成功后列表出现新员工，以及修改岗位后的效果", 4.6)
-placeholder(doc, 22, "任务 9　数据库一致性核对",
+placeholder(doc, 28, "任务 9　空数据提示",
+            "后端返回 0 条数据时，列表下方显示「暂无数据」提示", 4.6)
+placeholder(doc, 29, "任务 9　数据库一致性核对",
             "MySQL 中 SELECT emp_id, emp_name, dept, post FROM emp 的结果，与 App 显示一致", 4.4)
 
 page_break(doc)
@@ -789,7 +809,7 @@ issues = [
      "在 gradle.properties 中加入 android.overridePathCheck=true 放行路径检查；"
      "并在 app/build.gradle 的 compileOptions 中加 encoding \"UTF-8\"，"
      "杜绝中文注释与字符串乱码。",
-     "重新执行 assembleDebug，BUILD SUCCESSFUL，34 个任务全部执行，产出 app-debug.apk（约 5.7 MB）。"
+     "重新执行 assembleDebug，BUILD SUCCESSFUL，34 个任务全部执行，产出 app-debug.apk（约 9.6 MB）。"
      "后续未再出现路径或编码相关错误。"),
 
     ("问题 2　后端启动成功但接口 500：Invalid bound statement (not found)",
@@ -842,6 +862,20 @@ issues = [
      "做增量升级，保证已有数据不丢失。",
      "重装运行后 gender 列存在，增删改查正常；之后再改表结构只要提升版本号即可，"
      "不再需要卸载 App。"),
+
+    ("问题 7　全新安装后插入联系人报 no such column: gender",
+     "把应用卸载重装（数据库全新创建）后，在通讯录页填好姓名点保存，插入失败，"
+     "Logcat 抛 SQLiteException: table contact has no column named gender；"
+     "而从旧版本升级上来的设备一切正常，同一份代码两种表现。",
+     "先看建表语句：onCreate 里 CREATE TABLE 只写了 id、name、phone、email，没有 gender；"
+     "gender 是在 onUpgrade 里用 ALTER TABLE 补的。而 SQLiteOpenHelper 的规则是"
+     "「数据库文件不存在时只调 onCreate，文件已存在且版本变化才调 onUpgrade」。"
+     "所以虽然 VERSION 已经是 2，全新安装走的仍是 onCreate，建出来的是早期结构，onUpgrade 不会执行。"
+     "这类问题只在卸载重装或换机时才暴露，之前一直是在旧库上迭代，所以没被发现。",
+     "让 onCreate 直接按当前版本建表，在建表语句里补上 gender 列，"
+     "与 onUpgrade 的增量迁移形成两条都正确的路径：新装得到完整结构，老库按版本补齐。",
+     "卸载重装后执行 .schema contact，确认表结构为 id、name、phone、email、gender；"
+     "用 App 自身新增 Alice 成功，SELECT 能查到该行。报告 2.5 的代码 2-7 已更新为修复后的版本。"),
 ]
 
 for title_text, phenomenon, reason, fix, result in issues:
@@ -982,6 +1016,9 @@ code_block(doc,
            '            Contact c = new Contact();\n'
            '            c.setId(cursor.getLong(cursor.getColumnIndexOrThrow("id")));\n'
            '            c.setName(cursor.getString(cursor.getColumnIndexOrThrow("name")));\n'
+           '            c.setPhone(cursor.getString(cursor.getColumnIndexOrThrow("phone")));\n'
+           '            c.setEmail(cursor.getString(cursor.getColumnIndexOrThrow("email")));\n'
+           '            c.setGender(cursor.getString(cursor.getColumnIndexOrThrow("gender")));\n'
            '            list.add(c);\n'
            '        }\n'
            '    }\n'

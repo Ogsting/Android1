@@ -1,0 +1,117 @@
+======================================================================
+一、基本计数
+======================================================================
+段落数: 829
+内嵌图片数: 22
+表格数: 4
+【问】思考题数量: 18
+【答】数量: 18
+代码块标题数: 17
+图注数量: 22
+
+======================================================================
+二、报告中出现的数量/版本类声明
+======================================================================
+22 张             出现 2 次  -> 说明：本报告按实验指导书附录二的模板组织，正文按任务 1 到 9 分节。每节附运行结果截图（共 22 张）。界面截图均为 Android 14（API 34）模拟器上的实机截图；L
+31 个             出现 1 次  -> Android 客户端源码：HelloAndroid（31 个 Java 类、17 个布局文件）。
+17 个             出现 1 次  -> Android 客户端源码：HelloAndroid（31 个 Java 类、17 个布局文件）。
+5.7 MB           出现 1 次  -> 整改结果：重新执行 assembleDebug，BUILD SUCCESSFUL，34 个任务全部执行，产出 app-debug.apk（约 5.7 MB）。后续未再出现路径或编码
+48 页             出现 0 次
+JDK 17           出现 0 次
+JDK 21           出现 1 次  -> 1. 安装并配置 JDK 21 与 Android Studio，在命令行用 java -version 验证；用 sdkmanager --list 确认 Platform 34
+AGP 8.4.2        出现 0 次
+Gradle 8.7       出现 0 次
+Spring Boot 3.2.5 出现 0 次
+MySQL 8.0.46     出现 0 次
+Java 17          出现 0 次
+API 34           出现 3 次  -> 说明：本报告按实验指导书附录二的模板组织，正文按任务 1 到 9 分节。每节附运行结果截图（共 22 张）。界面截图均为 Android 14（API 34）模拟器上的实机截图；L
+
+======================================================================
+三、是否存在未实现/未验证但仍写成已做的工作
+======================================================================
+[提到] launchMode 四种模式实测
+        (launchMode) 5. 在 AndroidManifest.xml 中依次把 SecondActivity 的 launchMode 改成四种模式，反复跳转并观察任务栈中实例数量变化。
+        (singleTask) 四种启动模式实测结论：standard 每次跳转都新建实例，任务栈里会堆叠多个 SecondActivity；singleTop 在栈顶已有同类型实例时复用，不新建；singleTask 在整个任务栈
+        (四种启动模式) 掌握 Activity 七大生命周期、Intent 页面跳转与参数传递回传、四种启动模式；
+[提到] 后台下载服务
+        (下载) 2. 在 Android Studio 的 SDK Manager 下载 API 34 系统镜像，创建 Pixel 系列 AVD 并启动验证。
+        (WorkManager) 【答】静态注册的接收器会随系统广播被唤醒，应用即使没运行也会被拉起，大量应用监听隐式广播造成频繁唤醒、耗电和卡顿，这些广播多数与用户当前操作无关。因此 8.0 对多数隐式广播禁止静态注册，仅保留少数例
+[未提] XML/RSS 解析
+[未提] 跨 App 访问 Provider
+[提到] 记住密码联动登录
+        (记住密码) 2. 用 SharedPreferences 实现记住密码功能，理解 commit 与 apply 的区别。
+[提到] 加载中对话框/空数据提示
+        (空数据) 4. 提供加载中提示、空数据提示、网络异常统一提示。
+[提到] 定位实测
+        (暂无定位缓存) 如实说明：定位这一步在模拟器上没能取到坐标。adb emu geo fix 注入成功，但本镜像没有 cmd location 的测试提供者子命令，系统 GPS 引擎不会被启动，App 用的 getLa
+        (getLastKnownLocation) 如实说明：定位这一步在模拟器上没能取到坐标。adb emu geo fix 注入成功，但本镜像没有 cmd location 的测试提供者子命令，系统 GPS 引擎不会被启动，App 用的 getLa
+
+======================================================================
+四、关键代码清单与实际源码对比
+======================================================================
+--- 报告 代码 2-7（ContactDbHelper）---
+public static final String DB_NAME = "contact.db";
+/** 版本号从 1 升到 2，用于演示 onUpgrade 增加 gender 列。 */
+public static final int VERSION = 2;
+ 
+@Override
+public void onCreate(SQLiteDatabase db) {
+    // onCreate 只在数据库文件第一次创建时执行一次
+    db.execSQL("CREATE TABLE contact(" +
+            "id INTEGER PRIMARY KEY AUTOINCREMENT," +
+            "name TEXT NOT NULL," +
+            "phone TEXT," +
+            "email TEXT)");
+}
+ 
+@Override
+public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
+    if (oldVersion < 2) {
+        // 增量升级：只加列，不丢已有数据
+        db.execSQL("ALTER TABLE contact ADD COLUMN gender TEXT");
+    }
+}
+
+
+--- 报告 代码 2-8（ContactDao）---
+/** 查询：按姓名模糊查询，关键字为空则返回全部，按 id 倒序。 */
+public List<Contact> query(String keyword) {
+    SQLiteDatabase db = helper.getReadableDatabase();
+    List<Contact> list = new ArrayList<>();
+ 
+    String selection = null;
+    String[] args = null;
+    if (keyword != null && !keyword.trim().isEmpty()) {
+        selection = "name LIKE ?";              // 参数化，杜绝 SQL 注入
+        args = new String[]{"%" + keyword.trim() + "%"};
+    }
+ 
+    // try-with-resources 保证 Cursor 一定被关闭，避免泄漏
+    try (Cursor cursor = db.query("contact", null, selection, args,
+            null, null, "id DESC")) {
+        while (cursor.moveToNext()) {
+            Contact c = new Contact();
+            c.setId(cursor.getLong(cursor.getColumnIndexOrThrow("id")));
+            c.setName(cursor.getString(cursor.getColumnIndexOrThrow("name")));
+            list.add(c);
+        }
+    }
+    return list;
+}
+ 
+/** 批量导入：要么全部成功，要么全部回滚。 */
+public void insertBatch(List<Contact> contacts) {
+    SQLiteDatabase db = helper.getWritableDatabase();
+    db.beginTransaction();
+    try {
+        for (Contact c : contacts) {
+            ContentValues cv = new ContentValues();
+            cv.put("name", c.getName());
+            cv.put("phone", c.getPhone());
+            db.insert("contact", null, cv);
+        }
+        db.setTransactionSuccessful();   // 不调用则 endTransaction 时全部回滚
+    } finally {
+        db.endTransaction();
+    }
+

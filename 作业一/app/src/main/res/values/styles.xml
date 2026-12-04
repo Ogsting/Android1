@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- ============ 键盘按键的公共样式 ============ -->
+    <style name="Key">
+        <item name="android:gravity">center</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:textColor">@color/white</item>
+        <item name="android:textSize">33sp</item>
+        <item name="android:background">@drawable/bg_key_digit</item>
+        <!-- iOS 的按键按下时只是变色，不做缩放或阴影 -->
+        <item name="android:stateListAnimator">@null</item>
+        <item name="android:elevation">0dp</item>
+    </style>
+
+    <!-- 数字键：深灰底 + 白字 -->
+    <style name="Key.Digit" parent="Key" />
+
+    <!-- 功能键（AC / +/− / %）：浅灰底 + 黑字，字号小一点 -->
+    <style name="Key.Function" parent="Key">
+        <item name="android:background">@drawable/bg_key_function</item>
+        <item name="android:textColor">@color/black</item>
+        <item name="android:textSize">29sp</item>
+    </style>
+
+    <!-- 运算符键（÷ × − + =）：橙底 + 白字，符号更大 -->
+    <style name="Key.Operator" parent="Key">
+        <item name="android:background">@drawable/bg_key_operator</item>
+        <item name="android:textColor">@color/key_text_operator</item>
+        <item name="android:textSize">48sp</item>
+    </style>
+
+</resources>

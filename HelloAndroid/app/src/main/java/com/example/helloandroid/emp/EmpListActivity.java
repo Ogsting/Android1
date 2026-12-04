@@ -2,6 +2,7 @@ package com.example.helloandroid.emp;
 
 import android.os.Bundle;
 import android.text.TextUtils;
+import android.view.View;
 import android.util.Log;
 import android.widget.Button;
 import android.widget.EditText;
@@ -126,6 +127,8 @@ public class EmpListActivity extends AppCompatActivity {
                     page = targetPage;
                     adapter.notifyDataSetChanged();
                     tvStatus.setText("第 " + page + " 页加载完成，共 " + total + " 条，当前显示 " + data.size() + " 条");
+                    // 空数据兜底：列表为空时给明确提示，而不是一片空白
+                    findViewById(R.id.tv_empty).setVisibility(data.isEmpty() ? View.VISIBLE : View.GONE);
                 } catch (Exception e) {
                     Log.e(TAG, "解析失败", e);
                     tvStatus.setText("JSON 解析失败：" + e.getMessage());

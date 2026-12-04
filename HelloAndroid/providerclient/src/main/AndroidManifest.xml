@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- 申请 HelloAndroid 中自定义的读权限。
+         该权限在对方应用里定义为 dangerous，所以安装后还要运行时申请一次。 -->
+    <uses-permission android:name="com.example.helloandroid.permission.READ_CONTACTS_PROVIDER" />
+
+    <application
+        android:allowBackup="true"
+        android:label="ProviderClient"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.AppCompat.Light.NoActionBar">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+    </application>
+
+</manifest>

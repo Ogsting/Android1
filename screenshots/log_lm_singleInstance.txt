@@ -1,0 +1,6 @@
+﻿--------- beginning of main
+12-04 11:10:39.905  5895  5895 D SingleInstanceActivity: onCreate  hash=259661565  taskId=14  mode=singleInstance
+12-04 11:10:43.854  5895  5895 D SingleInstanceActivity: 再次 startActivity 自身，当前 hash=259661565
+12-04 11:10:43.866  5895  5895 D SingleInstanceActivity: onNewIntent  hash=259661565（说明复用了已有实例，没有重新创建）
+12-04 11:10:47.733  5895  5895 D SingleInstanceActivity: 再次 startActivity 自身，当前 hash=259661565
+12-04 11:10:47.750  5895  5895 D SingleInstanceActivity: onNewIntent  hash=259661565（说明复用了已有实例，没有重新创建）

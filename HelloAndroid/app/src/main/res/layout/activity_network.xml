@@ -39,6 +39,12 @@
         android:layout_height="wrap_content"
         android:text="POST 提交 JSON（新增用户）" />
 
+    <Button
+        android:id="@+id/btn_get_xml"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="XML 解析（XmlPullParser 解析 RSS）" />
+
     <TextView
         android:id="@+id/tv_network_result"
         android:layout_width="match_parent"

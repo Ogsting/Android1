@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 任务 7：XmlPullParser 解析用的 RSS 示例数据（放在 res/raw 下，离线可解析） -->
+<rss version="2.0">
+    <channel>
+        <title>移动应用开发实验 RSS 示例</title>
+        <item>
+            <title>Android 14 分区存储适配要点</title>
+            <link>https://example.com/article/1</link>
+        </item>
+        <item>
+            <title>RecyclerView 的 ViewHolder 复用机制</title>
+            <link>https://example.com/article/2</link>
+        </item>
+        <item>
+            <title>SQLite 事务与 Cursor 泄漏排查</title>
+            <link>https://example.com/article/3</link>
+        </item>
+        <item>
+            <title>前台服务与通知权限适配</title>
+            <link>https://example.com/article/4</link>
+        </item>
+    </channel>
+</rss>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 布局属性：跨列数 -->
+    <declare-styleable name="KeypadLayout_Layout">
+        <attr name="layout_span" format="integer" />
+    </declare-styleable>
+</resources>

@@ -12,6 +12,7 @@ import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 
 import org.json.JSONArray;
+import org.xmlpull.v1.XmlPullParser;
 import org.json.JSONObject;
 
 import java.lang.reflect.Type;
@@ -67,7 +68,11 @@ public class NetworkActivity extends AppCompatActivity {
                     }
                 }));
 
-        // 3) POST 提交 JSON
+        // 3) XML / RSS 解析（XmlPullParser）
+        Button btnXml = findViewById(R.id.btn_get_xml);
+        btnXml.setOnClickListener(v -> parseRssWithXmlPullParser());
+
+        // 4) POST 提交 JSON
         Button btnPost = findViewById(R.id.btn_post_user);
         btnPost.setOnClickListener(v -> {
             User u = new User();
@@ -88,6 +93,40 @@ public class NetworkActivity extends AppCompatActivity {
                 }
             });
         });
+    }
+
+    /**
+     * 用 XmlPullParser 解析 res/raw/sample_rss.xml 中的 RSS 片段。
+     * 事件驱动、边读边取，不把整棵树读进内存，适合体量大的 XML。
+     */
+    private void parseRssWithXmlPullParser() {
+        StringBuilder sb = new StringBuilder("XmlPullParser 解析 RSS 结果：\n");
+        int count = 0;
+        try {
+            // 用 openRawResource + 显式指定编码，比 getXml() 更稳：
+            // getXml() 走的是编译后的资源解析器，对 res/raw 里的纯文本 XML 容易报
+            // "File res/raw/... from xml type xml resource ID"
+            XmlPullParser parser = android.util.Xml.newPullParser();
+            parser.setInput(getResources().openRawResource(R.raw.sample_rss), "UTF-8");
+            int event = parser.getEventType();
+            String title = null;
+            while (event != XmlPullParser.END_DOCUMENT) {
+                if (event == XmlPullParser.START_TAG && "item".equals(parser.getName())) {
+                    title = null;
+                } else if (event == XmlPullParser.START_TAG && "title".equals(parser.getName())) {
+                    title = parser.nextText();      // 直接取该标签的文本内容
+                } else if (event == XmlPullParser.END_TAG && "item".equals(parser.getName())) {
+                    count++;
+                    sb.append(count).append(". ").append(title).append((char) 10);
+                }
+                event = parser.next();
+            }
+            sb.append("\n共解析 ").append(count).append(" 条 item");
+        } catch (Exception e) {
+            sb.append("解析异常：").append(e.getMessage());
+            Log.e(TAG, "parseRssWithXmlPullParser", e);
+        }
+        tvResult.setText(sb.toString());
     }
 
     /** 用 Android 内置的 org.json 逐字段解析。 */

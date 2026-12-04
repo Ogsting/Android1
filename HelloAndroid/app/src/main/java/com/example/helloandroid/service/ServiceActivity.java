@@ -64,6 +64,10 @@ public class ServiceActivity extends AppCompatActivity {
             tvStatus.append("\nstopService() 已调用");
         });
 
+        // 后台下载演示：前台服务 + 进度通知
+        findViewById(R.id.btn_download_demo).setOnClickListener(
+                v -> startActivity(new Intent(this, DownloadActivity.class)));
+
         // 绑定式
         Button btnBind = findViewById(R.id.btn_bind_service);
         btnBind.setOnClickListener(v -> {

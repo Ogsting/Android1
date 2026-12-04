@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">计算器</string>
+
+    <!-- 键盘上的文字，符号用 iPhone 上的字形 -->
+    <string name="key_clear_all">AC</string>
+    <string name="key_clear_entry">C</string>
+    <string name="key_sign">+/\u2212</string>
+    <string name="key_percent">%</string>
+    <string name="key_divide">\u00F7</string>
+    <string name="key_multiply">\u00D7</string>
+    <string name="key_minus">\u2212</string>
+    <string name="key_plus">+</string>
+    <string name="key_equals">=</string>
+    <!-- iPhone 上的小数点是一个居中的大圆点，用 • 比 . 更接近 -->
+    <string name="key_dot">\u2022</string>
+
+    <string name="key_0">0</string>
+    <string name="key_1">1</string>
+    <string name="key_2">2</string>
+    <string name="key_3">3</string>
+    <string name="key_4">4</string>
+    <string name="key_5">5</string>
+    <string name="key_6">6</string>
+    <string name="key_7">7</string>
+    <string name="key_8">8</string>
+    <string name="key_9">9</string>
+
+    <string name="initial_display">0</string>
+
+    <!-- 长按显示区复制 -->
+    <string name="copied">已复制 %1$s</string>
+
+    <!-- 无障碍描述 -->
+    <string name="desc_divide">除以</string>
+    <string name="desc_multiply">乘以</string>
+    <string name="desc_minus">减去</string>
+    <string name="desc_plus">加上</string>
+    <string name="desc_equals">等于</string>
+    <string name="desc_sign">切换正负号</string>
+    <string name="desc_percent">百分比</string>
+    <string name="desc_dot">小数点</string>
+    <string name="desc_clear">清除</string>
+</resources>

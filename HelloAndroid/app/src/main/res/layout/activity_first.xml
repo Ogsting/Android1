@@ -62,4 +62,13 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/btn_jump" />
 
+    <Button
+        android:id="@+id/btn_launch_mode"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:text="四种启动模式对比测试"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/btn_implicit" />
+
 </androidx.constraintlayout.widget.ConstraintLayout>

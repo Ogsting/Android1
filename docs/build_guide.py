@@ -32,7 +32,7 @@ para(doc, "本机已实测通过的环境如下，先用 3 分钟确认一遍，
 table(doc,
       ["组件", "本机实际值", "核对方式"],
       [
-          ["JDK", "21.0.8（D:\\java\\jdk.21）", "命令行执行 java -version"],
+          ["JDK", "17.0.21.1（D:\\java\\jdk-17）", "命令行执行 java -version"],
           ["Android SDK", "D:\\Android\\Sdk（Platform 34、Build-Tools 34.0.0）",
            "Android Studio 的 SDK Manager"],
           ["Gradle", "8.7（项目内 gradlew 自动下载）", "gradlew.bat -v"],
@@ -72,11 +72,13 @@ note(doc, "库里用的是新建的 android_lab，不是之前的 ssm_emp。两�
 h2(doc, "步骤 2：启动后端并自测")
 code_block(doc,
            'cd AndroidLabServer\n'
-           'mvn -DskipTests package\n'
+           '"D:\\tools\\apache-maven-3.9.9\\bin\\mvn.cmd" -DskipTests package\n'
            'set MYSQL_PASSWORD=你的MySQL口令\n'
            'java -jar target\\android-lab-server-1.0.0.jar',
            caption="编译并启动 Spring Boot 后端（口令走环境变量，不写进配置文件）")
-para(doc, "看到 Started LabServerApplication 即成功，端口 8080。再开一个命令行自测：")
+para(doc, "看到 Started LabServerApplication 即成功，端口 8080。这里用 Maven 的完整路径是因为 "
+          "D:\\tools\\apache-maven-3.9.9\\bin 没有加进 PATH；若你想直接用 mvn，把该目录加进系统环境变量即可。"
+          "再开一个命令行自测：")
 code_block(doc,
            'curl http://localhost:8080/api/users\n'
            'curl "http://localhost:8080/api/emps?page=1&size=5"',
@@ -439,6 +441,33 @@ for item in [
     p.paragraph_format.left_indent = Cm(0.6)
     p.paragraph_format.space_after = Pt(4)
     style_run(p.add_run("□  " + item), size=11.5)
+
+h1(doc, "八、本轮补充的功能与验证方法")
+
+para(doc, "以下几点在指导书的要求里容易漏掉，本次都已实现，演示或答辩时可以直接指出来：")
+
+table(doc,
+      ["功能", "入口", "验证要点"],
+      [
+          ["四种启动模式实测", "任务2 → 四种启动模式对比测试",
+           "每个模式点“再次启动本页”，看 hashCode 是否变化；standard 每次新建，"
+           "singleTop/singleTask/singleInstance 只回调 onNewIntent；singleInstance 会多出一个任务栈"],
+          ["记住密码真正持久化", "任务3-1 登录页",
+           "勾选“记住密码”登录后，强制停止应用再进入，账号密码自动回填且勾选框为选中"],
+          ["自定义权限 + 跨 App 读取", "任务6 + 独立应用 ProviderClient",
+           "未授权时 query 会抛 SecurityException；在 ProviderClient 里申请权限后能读到 3 条联系人"],
+          ["XmlPullParser 解析 RSS", "任务7 → XML 解析按钮",
+           "解析 res/raw/sample_rss.xml，输出 4 条 item 标题"],
+          ["前台服务后台下载", "任务8-1 → 后台下载演示",
+           "通知栏显示下载进度，完成后提示“后台下载完成：users.json（351 字节）”，文件落在 files/users.json"],
+          ["空数据提示", "任务9（后端返回 0 条时）",
+           "列表区域显示“暂无数据：请确认后端已启动……”而不是一片空白"],
+      ],
+      widths=[3.4, 4.6, 8.0], font_size=9.5)
+
+note(doc, "环境说明：本轮把 JDK 从 21 换成了 17（Temurin 17.0.21.1，装在 D:\\java\\jdk-17），"
+          "与指导书要求的 JDK 17 一致；编译前把 JAVA_HOME 指向该目录即可，"
+          "Android Studio 自带的 JBR 不需要改。")
 
 doc.save(OUT)
 print("saved:", os.path.abspath(OUT))

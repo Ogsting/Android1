@@ -1,5 +1,6 @@
 package com.example.helloandroid.task3;
 
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.widget.Button;
@@ -33,6 +34,17 @@ public class LoginActivity extends AppCompatActivity {
         etUsername = findViewById(R.id.et_username);
         etPassword = findViewById(R.id.et_password);
 
+        // 上次勾选了“记住密码”就自动回填，这才叫真的记住了
+        SharedPreferences loginSp = getSharedPreferences("login_pref", MODE_PRIVATE);
+        String savedUser = loginSp.getString("username", "");
+        String savedPwd = loginSp.getString("password", "");
+        if (!savedUser.isEmpty()) {
+            etUsername.setText(savedUser);
+            etPassword.setText(savedPwd);
+            CheckBox remembered = findViewById(R.id.cb_remember);
+            remembered.setChecked(true);
+        }
+
         Button btnLogin = findViewById(R.id.btn_login);
         btnLogin.setOnClickListener(v -> {
             // trim() 去掉用户可能误输入的首尾空格，避免"看似输入了却校验失败"
@@ -57,6 +69,14 @@ public class LoginActivity extends AppCompatActivity {
             sb.append("\n角色：").append(rgRole.getCheckedRadioButtonId() == R.id.rb_teacher ? "教师" : "学生");
             sb.append("\n记住密码：").append(cbRemember.isChecked());
             sb.append("\n接收通知：").append(swNotify.isChecked());
+
+            // 记住密码：勾选就落盘，取消勾选就清空
+            SharedPreferences sp = getSharedPreferences("login_pref", MODE_PRIVATE);
+            if (cbRemember.isChecked()) {
+                sp.edit().putString("username", username).putString("password", password).apply();
+            } else {
+                sp.edit().clear().apply();
+            }
 
             Toast.makeText(this, sb.toString(), Toast.LENGTH_LONG).show();
         });

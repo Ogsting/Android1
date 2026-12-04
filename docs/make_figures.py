@@ -216,6 +216,12 @@ def main():
     made.append(draw_logcat("fig_logcat_service.png",
                             "Logcat · tag:MyService 生命周期", svc))
 
+    # 新增：四种启动模式对比日志
+    made.append(draw_logcat("fig_logcat_launchmode.png",
+                            "Logcat · 四种启动模式对比（看 hashCode 是否变化）",
+                            merge_logs(["log_lm_standard.txt", "log_lm_singleTop.txt",
+                                        "log_lm_singleTask.txt", "log_lm_singleInstance.txt"])))
+
     # 图22 MySQL 数据核对
     mysql_lines = [ln for ln in read_text("mysql_emp.txt") if ln.strip()]
     made.append(draw_terminal(
@@ -234,6 +240,12 @@ def main():
         ("29_emp_list.png", "fig20.png"), ("30_emp_add.png", "fig21.png"),
         ("07_toast.png", "fig23.png"), ("16_db_search.png", "fig24.png"),
         ("31_emp_edit.png", "fig25.png"), ("24_neterror.png", "fig26.png"),
+        ("23_launch_standard.png", "fig_launch.png"),
+        ("25_login_remember.png", "fig_login_remember.png"),
+        ("26_cross_app.png", "fig_cross_app.png"),
+        ("27_xml_rss.png", "fig_xml.png"),
+        ("28_download_notify.png", "fig_download.png"),
+        ("29_emp_empty.png", "fig_emp_empty.png"),
     ]
     for src, dst in pairs:
         if os.path.exists(os.path.join(BASE, src)):

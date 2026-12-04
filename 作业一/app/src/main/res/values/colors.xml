@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- iPhone 计算器（深色）取色：背景纯黑，数字键深灰，功能键浅灰，运算符橙色 -->
+    <color name="ios_black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="black">#FF000000</color>
+
+    <color name="key_digit">#FF333333</color>
+    <color name="key_digit_pressed">#FF737373</color>
+
+    <color name="key_function">#FFA5A5A5</color>
+    <color name="key_function_pressed">#FFD9D9D9</color>
+
+    <color name="key_operator">#FFFF9F0A</color>
+    <color name="key_operator_pressed">#FFFFC46B</color>
+
+    <!-- 自适应图标背景 -->
+    <color name="ic_launcher_background">#FF000000</color>
+</resources>

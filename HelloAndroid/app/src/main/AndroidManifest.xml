@@ -13,6 +13,19 @@
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.CAMERA" />
 
+    <!-- ===== 任务 8：前台服务与通知 ===== -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!-- ===== 任务 6：自定义权限，供其它应用申请后访问本应用 Provider ===== -->
+    <permission
+        android:name="com.example.helloandroid.permission.READ_CONTACTS_PROVIDER"
+        android:protectionLevel="dangerous" />
+    <permission
+        android:name="com.example.helloandroid.permission.WRITE_CONTACTS_PROVIDER"
+        android:protectionLevel="dangerous" />
+
     <application
         android:allowBackup="true"
         android:icon="@android:drawable/sym_def_app_icon"
@@ -38,7 +51,24 @@
             android:name=".task2.SecondActivity"
             android:exported="false"
             android:launchMode="standard" />
-        <!-- launchMode 依次改为 standard / singleTop / singleTask / singleInstance 做对比实验 -->
+        <!-- 任务 2：四种启动模式各用一个页面，一次编译即可逐个验证 -->
+        <activity android:name=".task2.LaunchModeActivity" android:exported="false" />
+        <activity
+            android:name=".task2.StandardActivity"
+            android:exported="false"
+            android:launchMode="standard" />
+        <activity
+            android:name=".task2.SingleTopActivity"
+            android:exported="false"
+            android:launchMode="singleTop" />
+        <activity
+            android:name=".task2.SingleTaskActivity"
+            android:exported="false"
+            android:launchMode="singleTask" />
+        <activity
+            android:name=".task2.SingleInstanceActivity"
+            android:exported="false"
+            android:launchMode="singleInstance" />
 
         <!-- 任务 3 -->
         <activity android:name=".task3.LoginActivity" android:exported="false" />
@@ -84,13 +114,22 @@
         <provider
             android:name=".permission.ContactProvider"
             android:authorities="com.example.helloandroid.provider"
-            android:exported="true" />
+            android:exported="true"
+            android:readPermission="com.example.helloandroid.permission.READ_CONTACTS_PROVIDER"
+            android:writePermission="com.example.helloandroid.permission.WRITE_CONTACTS_PROVIDER" />
 
         <!-- 任务 7 -->
         <activity android:name=".network.NetworkActivity" android:exported="false" />
 
         <!-- 任务 8 -->
         <service android:name=".service.MyService" android:exported="false" />
+
+        <!-- 任务 8：前台下载服务，API 34 必须声明 foregroundServiceType 并申请对应权限 -->
+        <service
+            android:name=".service.DownloadService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
+        <activity android:name=".service.DownloadActivity" android:exported="false" />
         <activity android:name=".service.ServiceActivity" android:exported="false" />
         <activity android:name=".service.MediaActivity" android:exported="false" />
 

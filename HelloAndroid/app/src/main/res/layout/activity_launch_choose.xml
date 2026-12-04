@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 四种启动模式的选择页 -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="四种启动模式对比测试"
+        android:textSize="18sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="四个页面在 AndroidManifest.xml 中分别声明了 standard / singleTop / singleTask / singleInstance。\n进入某个模式后点“再次启动本页”，对比 hashCode 是否变化，同时在 Logcat 里看 onCreate 与 onNewIntent。"
+        android:textColor="#666666"
+        android:textSize="13sp" />
+
+    <Button
+        android:id="@+id/btn_mode_standard"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:text="1. standard 测试" />
+
+    <Button
+        android:id="@+id/btn_mode_singletop"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="2. singleTop 测试" />
+
+    <Button
+        android:id="@+id/btn_mode_singletask"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="3. singleTask 测试" />
+
+    <Button
+        android:id="@+id/btn_mode_singleinstance"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="4. singleInstance 测试" />
+
+</LinearLayout>

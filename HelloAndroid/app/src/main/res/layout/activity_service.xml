@@ -37,6 +37,12 @@
         android:layout_height="wrap_content"
         android:text="unbindService 解绑服务" />
 
+    <Button
+        android:id="@+id/btn_download_demo"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="后台下载演示（前台服务 + 进度通知）" />
+
     <TextView
         android:id="@+id/tv_service_status"
         android:layout_width="match_parent"

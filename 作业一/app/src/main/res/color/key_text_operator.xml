@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 运算符文字颜色：选中时变回橙色（配合白底），否则白色 -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_selected="true" android:color="@color/key_operator" />
+    <item android:color="@color/white" />
+</selector>

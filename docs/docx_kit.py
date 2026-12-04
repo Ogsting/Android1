@@ -328,23 +328,30 @@ _FIG_FILES = {
     3: "fig03.png",
     4: "fig04.png",
     5: "fig_logcat_lifecycle.png",
-    6: "fig06.png",
-    7: "fig07.png",
-    8: "fig08.png",
-    9: "fig09.png",
-    10: "fig_logcat_ordered.png",
-    11: "fig11.png",
-    12: "fig12.png",
-    13: "fig13.png",
-    14: "fig14.png",
-    15: "fig15.png",
-    16: "fig16.png",
-    17: "fig17.png",
-    18: "fig_logcat_service.png",
-    19: "fig19.png",
-    20: "fig20.png",
-    21: "fig21.png",
-    22: "fig_mysql.png",
+    6: "fig_launch.png",
+    7: "fig_logcat_launchmode.png",
+    8: "fig06.png",
+    9: "fig_login_remember.png",
+    10: "fig07.png",
+    11: "fig08.png",
+    12: "fig09.png",
+    13: "fig_logcat_ordered.png",
+    14: "fig11.png",
+    15: "fig12.png",
+    16: "fig13.png",
+    17: "fig14.png",
+    18: "fig15.png",
+    19: "fig_cross_app.png",
+    20: "fig16.png",
+    21: "fig17.png",
+    22: "fig_xml.png",
+    23: "fig_logcat_service.png",
+    24: "fig_download.png",
+    25: "fig19.png",
+    26: "fig20.png",
+    27: "fig21.png",
+    28: "fig_emp_empty.png",
+    29: "fig_mysql.png",
 }
 
 
@@ -358,14 +365,14 @@ def _figure_path(index):
 
 
 def _figure_width(path):
-    """按内容类型选宽度：手机截图窄，日志/命令行铺满版心，目录树居中。"""
-    import re
+    """按内容类型选宽度：手机截图窄，Logcat/命令行铺满版心，目录树居中。"""
     base = os.path.basename(path).lower()
     if "tree" in base:
         return 13.0
-    if re.match(r"^fig\d", base):
-        return 5.6          # 手机竖屏截图 fig01~figNN
-    return 14.6             # Logcat / MySQL 横向输出
+    if base.startswith("fig_logcat") or base == "fig_mysql.png":
+        return 14.6
+    return 5.6            # 手机竖屏截图
+
 
 
 def table(doc, headers, rows, widths=None, font_size=10, header_fill="E8EDF3",

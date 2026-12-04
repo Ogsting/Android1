@@ -1,287 +1,134 @@
-# 课上练习：Android + SpringMVC 实现 EMP 表增删改查
+# 苹果风格计算器 · Android
 
-> 限时 120 分钟课上练习 · 网络请求 · Android 客户端对接 SpringMVC 接口数据交互 · 移动端用列表显示数据
+用 Kotlin 写的安卓计算器，目标是把 **iPhone 自带计算器（竖屏基础键盘）** 的界面和运算规则原样搬到 Android 上：
+同样的黑色背景、圆形按键配色、橙色运算符反白，以及同样"反直觉"的运算规则（即时运算、重复等号、上下文百分号、除以 0 显示 Error）。
 
-本目录包含两个可独立运行的工程：
-
-| 目录 | 说明 |
-| --- | --- |
-| `EmpServer/` | SpringMVC（Spring Boot 3.2.5 + MyBatis + MySQL 8）提供 EMP 表 RESTful JSON 接口 |
-| `EmpClient/` | Android 原生客户端（Java + RecyclerView + Gson + HttpURLConnection） |
-
----
-
-## 一、作业要求与实现对照
-
-| 要求 | 实现位置 |
-| --- | --- |
-| 基于 SpringMVC 提供 EMP 表（EMPNO、ENAME、JOB、HIREDATE、SAL、COMM、DEPTNO）的 RESTful JSON 接口 | `EmpServer/.../controller/EmpController.java`、`resources/mapper/EmpMapper.xml` |
-| Android 客户端对接接口，使用 Gson 完成数据交互 | `EmpClient/.../net/ApiClient.java`（`Gson.fromJson` / `toJson`） |
-| 首页用 RecyclerView 展示列表 | `MainActivity` + `ui/EmpAdapter` + `res/layout/item_emp.xml` |
-| 支持新增 | 右下角 `+` 悬浮按钮 → `EmpEditDialog` → `POST /api/emps` |
-| 支持编辑 | 点按列表卡片 → 弹窗预填数据 → `PUT /api/emps/{empno}` |
-| 支持长按删除 | 长按卡片 → 确认框 → `DELETE /api/emps/{empno}` |
-| 操作后即时刷新 | 每个写操作成功后立即重新调用 `GET /api/emps` 并 `notifyDataSetChanged()` |
-| 服务端数据须真实变更 | 全部操作落到 MySQL `emp_lab.emp` 表，可用 MySQL 客户端直接核对 |
-
-额外实现：关键字搜索（姓名 / 职位）、下拉刷新、空数据占位、加载进度、错误提示与重试、参数校验、统一异常响应。
-
----
-
-## 二、环境要求
-
-| 组件 | 版本 |
-| --- | --- |
-| JDK | 17 及以上（本机 21） |
-| Android SDK | Platform 34 / Build-Tools 34.0.0 |
-| Android Gradle Plugin | 8.4.2（Gradle 8.7，wrapper 自动下载） |
-| Spring Boot | 3.2.5 |
-| MyBatis | 3.0.3（mybatis-spring-boot-starter） |
-| MySQL | 8.0（端口 3306） |
-| Maven | 3.9.x |
-
----
-
-## 三、运行步骤
-
-### 1. 初始化数据库
-
-```bat
-mysql -u root -p --default-character-set=utf8mb4 < EmpServer\sql\init.sql
-```
-
-执行后得到 `emp_lab` 库和 `emp` 表（14 条 scott 经典数据）。
-
-### 2. 启动后端
-
-数据库口令不写进仓库，通过环境变量注入：
-
-```powershell
-cd EmpServer
-$env:MYSQL_PASSWORD="你的MySQL口令"
-mvn -DskipTests package
-java -jar target\emp-server-1.0.0.jar
-```
-
-也可以直接用一键脚本（未设置环境变量时会提示输入口令，缺 jar 时自动 `mvn package`）：
-
-```powershell
-powershell -ExecutionPolicy Bypass -File EmpServer\run.ps1
-```
-
-看到 `Tomcat started on port 8080` 即启动成功。自测：
-
-```powershell
-curl http://localhost:8080/api/ping
-# {"code":0,"msg":"success","data":"pong","total":14}
-```
-
-### 3. 编译并运行 App
-
-用 Android Studio 打开 `EmpClient` 目录，或在命令行：
-
-```bat
-cd EmpClient
-gradlew.bat assembleDebug
-```
-
-产物：`app\build\outputs\apk\debug\app-debug.apk`
-
-模拟器已启动时：
-
-```bat
-adb install -r app\build\outputs\apk\debug\app-debug.apk
-adb shell am start -n com.example.empclient/.MainActivity
-```
-
-> **地址说明**：模拟器访问宿主机后端用 `10.0.2.2:8080`（见 `net/ApiConfig.java`）；
-> 真机调试改成电脑局域网 IP，例如 `http://192.168.1.10:8080`，并保证同一 WiFi、防火墙放行 8080。
-
----
-
-## 四、接口清单
-
-统一响应结构：
-
-```json
-{ "code": 0, "msg": "success", "data": {}, "total": 14 }
-```
-
-`code = 0` 表示成功；失败时 `code` 与 HTTP 状态码一致，`msg` 是可直接展示给用户的中文提示。
-
-| 方法 | 路径 | 说明 | 请求体 |
+| 启动 | 输入九位数（自动缩小字号 + 千分位） | 运算符反白 | 除以 0 |
 | --- | --- | --- | --- |
-| GET | `/api/emps?keyword=CLERK` | 列表（keyword 可选，按 ENAME / JOB 模糊匹配） | - |
-| GET | `/api/emps/{empno}` | 查询单个员工 | - |
-| POST | `/api/emps` | 新增员工 | 完整 Emp JSON |
-| PUT | `/api/emps/{empno}` | 修改员工（路径编号为准） | 完整 Emp JSON |
-| PUT | `/api/emps` | 修改员工（兼容编号写在 body 里） | 完整 Emp JSON |
-| DELETE | `/api/emps/{empno}` | 删除员工 | - |
-| GET | `/api/ping` | 连通性自测 | - |
+| ![启动](screenshots/01-start.png) | ![九位数](screenshots/02-nine-digits.png) | ![运算符选中](screenshots/03-operator-selected.png) | ![Error](screenshots/04-error.png) |
 
-请求示例：
-
-```json
-{
-  "empno": 9001,
-  "ename": "甘雄升",
-  "job": "Android开发",
-  "hiredate": "2026-11-13",
-  "sal": 8888.00,
-  "comm": null,
-  "deptno": 20
-}
-```
-
-返回示例（新增）：
-
-```json
-{
-  "code": 0,
-  "msg": "success",
-  "data": {
-    "empno": 9001,
-    "ename": "甘雄升",
-    "job": "Android开发",
-    "hiredate": "2026-11-13",
-    "sal": 8888.00,
-    "comm": null,
-    "deptno": 20
-  }
-}
-```
-
-错误示例（重复编号）：
-
-```json
-{ "code": 409, "msg": "员工编号已存在：9001" }
-```
-
-一键回归脚本：`EmpServer\test-api.ps1`（依次执行查询 / 新增 / 修改 / 删除，并打印每一步结果）。
+> 截图来自本机 Pixel 6 模拟器（1080×2400，420dpi，Android 14 / API 34）。
 
 ---
 
-## 五、关键实现说明
+## 一、与 iPhone 计算器的行为对照
 
-### 1. 服务端分层
+下面每一条都同时写进了单元测试（`core/src/test`），并在模拟器上逐条点按验证过：
 
-```
-controller/EmpController   接收 HTTP 请求，@RestController + @RequestMapping
-service/EmpService         业务规则：编号重复 409、员工不存在 404
-mapper/EmpMapper + XML     MyBatis SQL 映射，显式 resultMap 映射 7 个大写列名
-entity/Emp                 @NotBlank / @Positive 等校验注解
-common/Result              统一响应；GlobalExceptionHandler 统一异常转 JSON
-```
-
-### 2. Android 端网络层
-
-`ApiClient` 用 `HttpURLConnection` 在子线程发请求，用 `Handler` 切回主线程回调，避免主线程网络异常和 `NetworkOnMainThreadException`：
-
-```java
-Type type = new TypeToken<ApiResult<List<Emp>>>() { }.getType();
-ApiResult<List<Emp>> result = new Gson().fromJson(body, type);
-```
-
-请求体同样由 Gson 生成：`new Gson().toJson(emp)`，`Content-Type: application/json; charset=UTF-8` 保证中文不乱码。
-
-### 3. 列表与交互
-
-- `RecyclerView + LinearLayoutManager + EmpAdapter`，卡片展示 EMPNO / ENAME / JOB / HIREDATE / SAL / COMM / DEPTNO；
-- 点按卡片 → 编辑弹窗（EMPNO 作为主键置灰）；
-- 长按卡片 → 删除确认框 → 调用 DELETE；
-- 每次增删改成功后立即 `loadEmps()` 重新拉取服务端数据，保证界面与数据库一致；
-- 下拉刷新、搜索框（IME 搜索键触发）按关键字过滤。
-
----
-
-## 六、验证记录
-
-### 1. 接口层（对运行中的服务端真实执行）
-
-`EmpServer\test-api.ps1` 依次执行：查询 → 新增（含中文姓名）→ 查单个 → 修改 → 删除 → 删除后再查询。
-
-结果：全部通过。新增后 `total` 变为 15，删除后回到 14；删除后再查同一编号返回 **HTTP 404**，`msg` 为“员工不存在：9001”。
-
-### 2. 数据库层
-
-```sql
-SELECT COUNT(*) FROM emp_lab.emp;            -- 14
-SELECT * FROM emp_lab.emp WHERE EMPNO = 9001; -- 删除后为空
-```
-
-新增、修改、删除均直接作用于 MySQL 的 `emp` 表，不是前端假数据。
-
-### 3. 客户端数据层（Gson 契约）
-
-用客户端编译产物中的 `Emp` / `ApiResult` 类和 Gson，直接请求运行中的服务端，20 项断言全部通过：
-
-- 列表 JSON → `List<Emp>`：EMPNO / ENAME / HIREDATE / SAL（COMM 为 null 时映射为 null）/ DEPTNO 均正确；
-- `Gson.toJson(emp)` 生成的请求体被服务端正常接收，中文姓名、职位不乱码；
-- PUT 返回修改后的最新记录；DELETE 后 GET 返回 404，`msg` 可正常解析用于界面提示。
-
-### 4. 客户端（模拟器实机运行）
-
-- AVD `Pixel_API_34`（Android 14，x86_64）位于 `D:\Android\Avd`，启用 AEHD 加速后冷启动约 36 秒；
-- 安装 `app-debug.apk` 后，首页成功拉取服务端 14 条员工数据并渲染成卡片（`docs/screenshots/01-emp-list.png`）；
-- 点右下角 `+` 打开新增弹窗，7 个字段、日期选择器与校验均正常（`docs/screenshots/02-emp-add-dialog.png`）；
-- Android Studio 的 Device Manager 中可以看到并启动该 AVD（`docs/screenshots/03-android-studio-device-manager.png`），顶部设备选择器同样显示 `Pixel API 34`。
-
-### 5. 构建与静态检查
-
-- `gradlew assembleDebug`：BUILD SUCCESSFUL，产物 `app/build/outputs/apk/debug/app-debug.apk`（约 5.4 MB）；
-- `gradlew lintDebug`：无 Error 级问题。
-
----
-
-## 七、常见问题
-
-| 现象 | 原因与处理 |
-| --- | --- |
-| App 提示“连不上服务器” | 后端未启动 / 地址写成了 localhost；模拟器请用 `10.0.2.2` |
-| `Communications link failure` | MySQL 未启动或端口不是 3306 |
-| 启动报 `Access denied for user 'root'` | 未设置 `MYSQL_PASSWORD` 环境变量或口令不对 |
-| `Invalid bound statement (not found)` | `application.yml` 的 `mybatis.mapper-locations` 未生效，确认 XML 在 `resources/mapper/` 下 |
-| 中文乱码 | 数据库使用 utf8mb4；请求头 `charset=UTF-8` |
-| `cleartext HTTP traffic not permitted` | `AndroidManifest.xml` 已声明 `android:usesCleartextTraffic="true"` |
-| 模拟器启动报 `x86_64 emulation currently requires hardware acceleration` | 见第八节：安装 AEHD 或启用 WHPX |
-
----
-
-## 八、模拟器放在 D 盘（本机已配置）
-
-要分清三件事，它们的控制方式不同：
-
-| 目标 | 控制方式 | 本机现状 |
+| 功能 | iPhone 的行为 | 本应用 |
 | --- | --- | --- |
-| 模拟器程序 + 系统镜像在 D | SDK 安装路径选 `D:\Android\Sdk` | `emulator` 0.95 GB、`system-images` 12.3 GB，都在 D |
-| AVD（虚拟硬盘 / 快照 / SD 卡）在 D | 环境变量 `ANDROID_AVD_HOME=D:\Android\Avd` | 已设置；AVD 约 3.3 GB，在 D |
-| Android Studio 的 Device Manager 能看到 AVD | Studio **不认** `ANDROID_AVD_HOME`，只读默认路径 `%USERPROFILE%\.android\avd`；用「目录联接」把默认路径指向 D | `C:\Users\ogsting\.android\avd` → `D:\Android\Avd`（Junction） |
+| 即时运算 | `2 + 3 ×` 时先算出 5，不是按数学优先级 | ✅ 相同 |
+| 连按运算符 | `2 + ×` 只把 `+` 换成 `×`，不会先把 2+2 算掉 | ✅ 相同 |
+| 重复等号 | `2 + 3 =` 得 5，再 `=` 得 8，再 `=` 得 11 | ✅ 相同 |
+| 缺右操作数 | `2 + =` 得 4（用左操作数自己） | ✅ 相同 |
+| 百分号（加减） | `200 + 10 %` 得 220（10% 指 200 的 10%） | ✅ 相同 |
+| 百分号（乘除） | `200 × 10 %` 得 20（只是把 10 变成 0.1） | ✅ 相同 |
+| 除以 0 | 显示 `Error`，此时按运算符无反应，按数字可重新开始 | ✅ 相同 |
+| 键盘上限 | 最多输入 9 位数字，第 10 位被忽略 | ✅ 相同 |
+| 显示上限 | 最多 9 位有效数字，`1 ÷ 3` → `0.333333333` | ✅ 相同 |
+| 千分位 | `1234567` → `1,234,567` | ✅ 相同 |
+| 大数 | 超过 10 亿转科学计数法，`999999999 + 1` → `1e9` | ✅ 相同 |
+| 清除键 | 输入过程中显示 `C`（只清当前数字），否则显示 `AC` | ✅ 相同 |
+| 运算符高亮 | 按下的运算符变白底橙字，输入下一个数字后恢复 | ✅ 相同 |
+| 按下反馈 | 按键按下瞬间底色变浅（无涟漪、无缩放） | ✅ 相同 |
+| 显示区字号 | 数字变长自动缩小，九位数铺满整行 | ✅ 相同（自适应字号） |
+| 正负号 | 可作用于正在输入的数、运算结果，并参与后续运算 | ✅ 相同 |
+| 小数输入 | `.` → `0.`，输入中的尾随 0 保留（`1,234.50`） | ✅ 相同 |
+| 长按显示区 | 长按可复制当前数字 | ✅ 相同 |
 
-目录联接（不需要管理员）：
+## 二、怎么运行
+
+**方式一：Android Studio（推荐）**
+
+1. `File → Open` 选择本目录（`作业一`），等待 Gradle Sync 完成；
+2. 右上角设备列表选 `Pixel_API_34`；
+3. 点绿色 ▶ Run。
+
+**方式二：命令行**
 
 ```bat
-:: 若 %USERPROFILE%\.android\avd 已存在且为空，先删掉该空目录
-mklink /J "C:\Users\<你的用户名>\.android\avd" "D:\Android\Avd"
+gradlew installDebug          :: 编译并安装到已启动的模拟器
+gradlew assembleDebug         :: 只打 APK
 ```
 
-硬件加速（本机已安装 AEHD 2.2，无需重启）：
+生成的安装包：`app/build/outputs/apk/debug/app-debug.apk`
 
-```powershell
-# 下载驱动包
-D:\Android\Sdk\cmdline-tools\latest\bin\sdkmanager.bat "extras;google;Android_Emulator_Hypervisor_Driver"
-# 以管理员身份运行安装脚本
-D:\Android\Sdk\extras\google\Android_Emulator_Hypervisor_Driver\silent_install.bat
-# 校验：应输出 AEHD (version 2.2) is installed and usable.
-D:\Android\Sdk\emulator\emulator.exe -accel-check
+**单元测试**（44 个，覆盖上面表格里的每条规则）
+
+```bat
+gradlew test
 ```
 
-> 若 AEHD 装不上，可改用 WHPX（管理员 PowerShell）：
-> `dism /online /enable-feature /all /featurename:HypervisorPlatform`，然后重启。
+Android Studio 里也可以直接右键 `core/src/test/.../CalculatorEngineTest.kt` → Run。
 
-AVD 参数（`D:\Android\Avd\Pixel_API_34.avd\config.ini`）：`hw.ramSize=2048`（占物理内存，不是磁盘）、
-`disk.dataPartition.size=6442450944`（6 GB，按需增长）、已删除 `disk.dataPartition.path=<temp>`（否则数据分区可能落到 C 盘的 %TEMP%）。
+## 三、工程结构
 
-启动：Device Manager 里点 ▶，或命令行 `emulator -avd Pixel_API_34`。
+```
+作业一/
+├── app/                                界面层（Activity + 布局 + 资源）
+│   └── src/main/
+│       ├── java/com/example/calculator/
+│       │   ├── MainActivity.kt         按键 → 引擎 → 刷新界面；状态保存/恢复
+│       │   └── widget/KeypadLayout.kt  5×4 键盘布局：正圆按键 + 跨两列的胶囊 0 键
+│       └── res/
+│           ├── layout/activity_main.xml   显示区 + 20 个按键
+│           ├── drawable/bg_key_*.xml      三种按键背景（普通/按下/选中）
+│           ├── color/key_text_operator.xml 运算符文字颜色（选中时变橙）
+│           └── values/                    颜色、字号、主题、字符串
+├── core/                               纯逻辑层（不依赖 Android，可跑 JVM 单元测试）
+│   └── src/
+│       ├── main/java/com/example/calculator/
+│       │   ├── CalculatorEngine.kt     计算引擎：状态机 + iOS 运算规则
+│       │   └── NumberFormatter.kt      数字格式化：9 位有效数字/千分位/科学计数法
+│       └── test/java/com/example/calculator/
+│           ├── CalculatorEngineTest.kt 34 个用例
+│           └── NumberFormatterTest.kt  10 个用例
+└── screenshots/                        模拟器截图
+```
 
-> 改过环境变量后必须**完全退出并重开 Android Studio**；若从开始菜单启动仍读不到变量，注销或重启一次即可。
+分两个模块的原因：运算逻辑和界面解耦，`core` 不碰任何 Android API，改计算规则时不用开模拟器就能验证。
 
+## 四、几个实现要点
+
+**1. 计算引擎是一个状态机**（`CalculatorEngine.kt`）
+
+引擎只保存 9 个字段：当前值、正在输入的文本、累加器、待运算的运算符、"是否要开始新数字"、"是否有可用操作数"、上一次的运算符/操作数、错误标记。iOS 那些"奇怪"的规则就藏在这几个字段的更新顺序里，例如：
+
+- 按运算符时如果 `operandReady == false`，说明是连按运算符，只换符号不计算；
+- 按等号时如果 `operandReady == false`，右操作数取左操作数（所以 `2 + =` 得 4）；
+- 百分号看 `pending` 是 `+`/`−` 还是 `×`/`÷`，分别走"相对百分数"和"除以 100"两条路。
+
+**2. 9 位有效数字的格式化**（`NumberFormatter.kt`）
+
+`BigDecimal(value.toString()).round(MathContext(9, HALF_UP))` 先截到 9 位有效数字，再 `stripTrailingZeros()` 去掉多余的 0。这样 `0.1 + 0.2` 会显示 `0.3` 而不是 `0.30000000000000004`，`2 ÷ 3` 显示 `0.666666667`（最后一位四舍五入），与 iPhone 一致。超过 10 亿或小于 10⁻⁸ 时改用 `%.8e` 科学计数法。
+
+**3. 键盘为什么不是 GridLayout**（`KeypadLayout.kt`）
+
+要保证按键在任何屏幕上都是**正圆**（而不是被拉伸成椭圆），必须让"宽 = 高"。`KeypadLayout` 用可用宽度算出格子边长，再按这个边长精确测量每个子 View；"0" 键用 `app:layout_span="2"` 跨两列变成胶囊形，并把文字留在左边那一格的中心（iOS 就是这样）。
+
+**4. 配色用一个 selector 搞定**
+
+`bg_key_operator.xml` 里三种状态按顺序排列：`state_selected`（白底，配合 `color/key_text_operator.xml` 让文字变橙）→ `state_pressed`（浅一点的橙）→ 默认橙。iOS 上"按下运算符后反白"的效果就是 `isSelected` 一个属性。
+
+## 五、与 iOS 仍有差异的地方（已知）
+
+- **字体**：iOS 用 SF Pro，Android 上用的是系统自带 Roboto（显示区用 `sans-serif-light` 模拟细体），字形略有差别；
+- **只做了竖屏基础键盘**：横屏的科学计算模式（sin/cos/x²/1÷x 等）、iOS 18 的历史记录面板都没有实现；
+- **运算符字形**沿用系统字体里的 `÷ × −`，笔画粗细和 SF Pro 不完全一样。
+
+## 六、构建环境
+
+| 项目 | 版本 |
+| --- | --- |
+| Android Gradle Plugin | 9.3.1 |
+| Gradle | 9.5 |
+| compileSdk / targetSdk | 36.1 / 36 |
+| minSdk | 24（Android 7.0） |
+| JDK | 21 |
+| 语言 / 界面 | Kotlin / XML 布局（View 体系） |
+
+`gradle.properties` 里有两项为兼容本机环境加的设置，已在文件内注明原因：
+
+1. `android.overridePathCheck=true` —— 工程放在中文路径（`作业一`）下，AGP 默认拒绝构建；
+2. `org.gradle.jvmargs=... -Dfile.encoding=GBK` —— 中文 Windows 的 JDK 按系统 ANSI 编码读取 Gradle 传给测试进程的 `@argfile`，
+   用 UTF-8 写会导致单元测试报 `ClassNotFoundException`（Gradle 上游 issue #30304）。若系统编码不是 GBK，把它改回 `UTF-8` 即可。

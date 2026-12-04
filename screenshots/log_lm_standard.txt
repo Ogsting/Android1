@@ -1,0 +1,6 @@
+﻿--------- beginning of main
+12-04 11:09:39.734  5264  5264 D StandardActivity: onCreate  hash=259661565  taskId=10  mode=standard
+12-04 11:09:43.803  5264  5264 D StandardActivity: 再次 startActivity 自身，当前 hash=259661565
+12-04 11:09:43.847  5264  5264 D StandardActivity: onCreate  hash=115811858  taskId=10  mode=standard
+12-04 11:09:47.688  5264  5264 D StandardActivity: 再次 startActivity 自身，当前 hash=115811858
+12-04 11:09:47.737  5264  5264 D StandardActivity: onCreate  hash=200520765  taskId=10  mode=standard
