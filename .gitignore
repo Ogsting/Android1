@@ -1,0 +1,30 @@
+# ===== Android / Gradle =====
+**/.gradle/
+**/build/
+**/local.properties
+**/captures/
+*.iml
+*.apk
+
+# ===== IDE =====
+**/.idea/
+
+# ===== 后端 Maven =====
+**/target/
+
+# ===== 日志与临时 =====
+.emulator-logs/
+.server-logs/
+.emu/
+*.log
+~$*
+__pycache__/
+
+# ===== 一次性运维备份（ACL 修复，保留在本地）=====
+_acl-recovery/
+
+# ===== 文档渲染临时产物 =====
+实验一/docs/pvw_*
+实验一/docs/preview_*
+实验一/docs/*.pdf
+实验一/docs/ref_*.docx
