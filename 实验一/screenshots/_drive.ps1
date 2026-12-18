@@ -1,6 +1,6 @@
 ﻿$ErrorActionPreference = "Continue"
 $ADB = "D:\Android\Sdk\platform-tools\adb.exe"
-$DIR = "D:\HOMEWORK\HomeWork\安卓\screenshots"
+$DIR = "D:\HOMEWORK\HomeWork\安卓\实验一\screenshots"
 $DEV = "emulator-5554"
 
 function Shot([string]$name) {

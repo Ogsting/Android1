@@ -4,7 +4,10 @@ import android.Manifest;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.location.Location;
+import android.location.LocationListener;
 import android.location.LocationManager;
+import android.os.Handler;
+import android.os.Looper;
 import android.media.MediaPlayer;
 import android.os.Bundle;
 import android.provider.MediaStore;
@@ -33,6 +36,11 @@ public class MediaActivity extends AppCompatActivity {
 
     private MediaPlayer player;
     private TextView tvStatus;
+
+    private static final int REQ_LOCATION = 4;
+    /** 主动请求一次定位用的监听器，收到结果后要注销，否则会一直占用。 */
+    private LocationListener locationListener;
+    private final Handler timeoutHandler = new Handler(Looper.getMainLooper());
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -103,34 +111,87 @@ public class MediaActivity extends AppCompatActivity {
         }
     }
 
-    /** 获取一次定位（需 ACCESS_FINE_LOCATION / ACCESS_COARSE_LOCATION 已授权）。 */
+    /**
+     * 获取一次定位。
+     * 先用 getLastKnownLocation 读缓存；缓存为空时必须主动 requestLocationUpdates，
+     * 否则系统不会启动定位引擎，永远拿不到结果（这也是之前一直"暂无定位缓存"的原因）。
+     */
     private void locateOnce() {
-        if (ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION)
-                != PackageManager.PERMISSION_GRANTED) {
+        boolean granted = ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION)
+                == PackageManager.PERMISSION_GRANTED
+                || ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION)
+                == PackageManager.PERMISSION_GRANTED;
+        if (!granted) {
             ActivityCompat.requestPermissions(this,
-                    new String[]{Manifest.permission.ACCESS_COARSE_LOCATION,
-                            Manifest.permission.ACCESS_FINE_LOCATION}, 4);
+                    new String[]{Manifest.permission.ACCESS_FINE_LOCATION,
+                            Manifest.permission.ACCESS_COARSE_LOCATION}, REQ_LOCATION);
             return;
         }
+
         LocationManager lm = (LocationManager) getSystemService(LOCATION_SERVICE);
         try {
-            // 模拟器可在 Extended controls → Location 中注入一个坐标
             Location last = lm.getLastKnownLocation(LocationManager.GPS_PROVIDER);
             if (last == null) {
                 last = lm.getLastKnownLocation(LocationManager.NETWORK_PROVIDER);
             }
             if (last != null) {
-                tvStatus.setText("定位成功：\n纬度 " + last.getLatitude()
-                        + "\n经度 " + last.getLongitude()
-                        + "\n精度 " + last.getAccuracy() + " m");
-            } else {
-                tvStatus.setText("暂无定位缓存，请在模拟器 Extended controls → Location 注入坐标后重试");
+                showLocation(last);
+                return;
             }
+
+            tvStatus.setText("正在定位…（模拟器可用 Extended controls → Location 注入坐标）");
+            stopLocating();
+            locationListener = new LocationListener() {
+                @Override
+                public void onLocationChanged(Location location) {
+                    showLocation(location);
+                    stopLocating();
+                }
+            };
+
+            boolean requested = false;
+            for (String provider : new String[]{LocationManager.GPS_PROVIDER,
+                    LocationManager.NETWORK_PROVIDER}) {
+                if (lm.isProviderEnabled(provider)) {
+                    lm.requestLocationUpdates(provider, 0L, 0f, locationListener, Looper.getMainLooper());
+                    requested = true;
+                }
+            }
+            if (!requested) {
+                tvStatus.setText("没有可用的定位提供者，请确认已开启定位服务");
+                stopLocating();
+                return;
+            }
+            // 超时兜底：15 秒还没结果就提示
+            timeoutHandler.postDelayed(() -> {
+                if (locationListener != null) {
+                    tvStatus.setText("定位超时：请在模拟器 Extended controls → Location 注入坐标后重试");
+                    stopLocating();
+                }
+            }, 15000);
         } catch (SecurityException e) {
             tvStatus.setText("缺少定位权限：" + e.getMessage());
         }
     }
 
+    private void showLocation(Location l) {
+        tvStatus.setText("定位成功：\n纬度 " + l.getLatitude()
+                + "\n经度 " + l.getLongitude()
+                + "\n精度 " + l.getAccuracy() + " m"
+                + "\n提供者 " + l.getProvider());
+    }
+
+    private void stopLocating() {
+        timeoutHandler.removeCallbacksAndMessages(null);
+        if (locationListener != null) {
+            LocationManager lm = (LocationManager) getSystemService(LOCATION_SERVICE);
+            try {
+                lm.removeUpdates(locationListener);
+            } catch (Exception ignored) {
+            }
+            locationListener = null;
+        }
+    }
     @Override
     public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions,
                                            @NonNull int[] grantResults) {
@@ -138,12 +199,25 @@ public class MediaActivity extends AppCompatActivity {
         if (requestCode == REQ_CAMERA_PERMISSION && grantResults.length > 0
                 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
             openCamera();
+        } else if (requestCode == REQ_LOCATION) {
+            boolean ok = false;
+            for (int r : grantResults) {
+                if (r == PackageManager.PERMISSION_GRANTED) { ok = true; break; }
+            }
+            if (ok) {
+                locateOnce();          // 授权成功后自动重试，不用再点一次
+            } else {
+                tvStatus.setText("定位权限被拒绝，无法获取位置");
+            }
         }
     }
 
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        // 先停掉可能还在等待的定位请求，避免 Activity 销毁后回调仍触发
+        stopLocating();
+
         // MediaPlayer 持有底层解码器资源，必须释放
         if (player != null) {
             player.release();
