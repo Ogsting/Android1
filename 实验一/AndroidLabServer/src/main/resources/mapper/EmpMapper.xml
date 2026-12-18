@@ -6,12 +6,22 @@
     <select id="findPage" resultType="com.example.lab.entity.Emp">
         SELECT emp_id, emp_name, gender, dept, post, salary, hire_date, status
         FROM emp
+        <where>
+            <if test="keyword != null and keyword != ''">
+                emp_name LIKE CONCAT('%', #{keyword}, '%')
+            </if>
+        </where>
         ORDER BY emp_id ASC
         LIMIT #{size} OFFSET #{offset}
     </select>
 
     <select id="count" resultType="long">
         SELECT COUNT(*) FROM emp
+        <where>
+            <if test="keyword != null and keyword != ''">
+                emp_name LIKE CONCAT('%', #{keyword}, '%')
+            </if>
+        </where>
     </select>
 
     <select id="findById" resultType="com.example.lab.entity.Emp">

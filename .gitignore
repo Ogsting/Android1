@@ -28,3 +28,9 @@ _acl-recovery/
 实验一/docs/preview_*
 实验一/docs/*.pdf
 实验一/docs/ref_*.docx
+
+# ===== uni-app / npm =====
+**/node_modules/
+**/dist/
+**/.vite/
+**/unpackage/

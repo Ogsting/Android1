@@ -11,9 +11,10 @@ import java.util.List;
 public interface EmpMapper {
 
     /** 分页查询：limit/offset 由 Service 计算后传入。 */
-    List<Emp> findPage(@Param("offset") int offset, @Param("size") int size);
+    List<Emp> findPage(@Param("offset") int offset, @Param("size") int size,
+                       @Param("keyword") String keyword);
 
-    long count();
+    long count(@Param("keyword") String keyword);
 
     Emp findById(Integer empId);
 

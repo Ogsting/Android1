@@ -36,9 +36,10 @@ public class EmpController {
 
     @GetMapping("/emps")
     public Map<String, Object> page(@RequestParam(defaultValue = "1") int page,
-                                    @RequestParam(defaultValue = "5") int size) {
-        // 直接返回 {total,page,size,list}，与客户端 EmpListActivity 的解析结构一致
-        return empService.page(page, size);
+                                    @RequestParam(defaultValue = "5") int size,
+                                    @RequestParam(required = false) String keyword) {
+        // 直接返回 {total,page,size,list}；keyword 为可选过滤条件（实验二搜索栏使用）
+        return empService.page(page, size, keyword);
     }
 
     @GetMapping("/emp/{id}")

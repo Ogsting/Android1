@@ -1,0 +1,22 @@
+debug: [vite] connecting...
+debug: [vite] connected.
+log: [App] onLaunch
+log: [App] onShow
+log: [index] onLoad
+log: [index] onShow
+log: [index] onReady
+error: Failed to load resource: the server responded with a status of 404 (Not Found)
+log: [index] onReachBottom
+log: [index] onHide
+log: [detail] onLoad options= [object Object]
+log: [detail] onShow
+log: [detail] onReady
+log: [index] onShow
+log: [index] onHide
+log: [favorite] onShow
+log: [mine] onShow
+log: [detail] onLoad options= [object Object]
+log: [detail] onShow
+log: [detail] onReady
+log: [detail] 收到来源页事件: [object Object]
+log: [mine] 收到详情页回传 [object Object]

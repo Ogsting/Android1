@@ -21,14 +21,14 @@ public class EmpService {
         this.empMapper = empMapper;
     }
 
-    public Map<String, Object> page(int page, int size) {
+    public Map<String, Object> page(int page, int size, String keyword) {
         // 页码与页大小做下限保护，避免负数导致 SQL 报错
         int safePage = Math.max(page, 1);
         int safeSize = Math.max(size, 1);
         int offset = (safePage - 1) * safeSize;
 
-        List<Emp> list = empMapper.findPage(offset, safeSize);
-        long total = empMapper.count();
+        List<Emp> list = empMapper.findPage(offset, safeSize, keyword);
+        long total = empMapper.count(keyword);
 
         Map<String, Object> data = new LinkedHashMap<>();
         data.put("total", total);

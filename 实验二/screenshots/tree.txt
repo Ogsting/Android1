@@ -1,0 +1,18 @@
+EmpApp/
+├── package.json              # 依赖与脚本（dev:h5 / build:mp-weixin ...）
+├── vite.config.js            # Vite 与 uni 插件配置
+├── index.html                # H5 入口
+├── src/
+│   ├── main.js               # createSSRApp 入口
+│   ├── App.vue               # 应用生命周期 onLaunch/onShow/onHide
+│   ├── pages.json            # 页面注册、tabBar、下拉刷新配置
+│   ├── manifest.json         # 应用配置（各端参数）
+│   ├── uni.scss
+│   ├── pages/
+│   │   ├── index/index.vue   # 首页：搜索 + 列表 + 底部操作栏（三段式）
+│   │   ├── detail/detail.vue # 详情：onLoad 参数 + 收藏 + EventChannel
+│   │   ├── favorite/favorite.vue  # 收藏页（tabBar）
+│   │   └── mine/mine.vue     # 我的：登录状态 / 搜索历史 / 路由演示
+│   └── utils/request.js      # 统一请求封装（baseUrl/超时/错误拦截）
+├── scripts/shots.mjs         # Chrome 无头截图脚本
+└── dist/build/mp-weixin/     # 小程序端编译产物
