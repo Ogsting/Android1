@@ -64,7 +64,13 @@ export default {
   },
   methods: {
     login() {
-      const u = { name: '实验用户', time: new Date().toLocaleString() }
+      // 各端 toLocaleString() 结果不一样：Android WebView 会输出
+      // "Fri Dec 25 2026 00:12:34 GMT+0800 (CST)"，这里统一格式化为 yyyy-MM-dd HH:mm:ss
+      const d = new Date()
+      const p = (n) => (n < 10 ? '0' + n : '' + n)
+      const time = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} `
+        + `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`
+      const u = { name: '实验用户', time }
       uni.setStorageSync(USER_KEY, u)
       this.user = u
     },

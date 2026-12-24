@@ -120,7 +120,8 @@ export default {
           else this.list = this.list.concat(res.list || [])
         })
         .catch(() => {
-          this.errorMsg = '加载失败：请确认后端已启动（http://localhost:8080）'
+          // 不要写死 localhost：App 端 baseUrl 是 10.0.2.2，只有 H5 才是 localhost
+          this.errorMsg = '加载失败：请确认后端已启动（8080 端口）'
         })
         .finally(() => {
           this.loading = false
